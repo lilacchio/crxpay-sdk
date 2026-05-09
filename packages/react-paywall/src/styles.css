@@ -1,0 +1,751 @@
+/*
+ * @crxpay/react-paywall — base stylesheet
+ *
+ * Every selector is prefixed `crxpay-` so it can't collide with the host
+ * extension's Tailwind / CSS reset / shadcn classes. Visual values live in CSS
+ * custom properties (set by <CrxPayProvider>) so theming is a single
+ * style-attribute swap on the root element.
+ *
+ * Import once at your app entry:
+ *   import '@crxpay/react-paywall/styles.css';
+ */
+
+[data-crxpay-root] {
+  font-family: var(--crxpay-font-body, system-ui);
+  color: var(--crxpay-text, #1F1F47);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-crxpay-root] *,
+[data-crxpay-root] *::before,
+[data-crxpay-root] *::after {
+  box-sizing: border-box;
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────── */
+
+.crxpay-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--crxpay-radius, 12px);
+  background: var(--crxpay-accent);
+  color: var(--crxpay-accent-foreground);
+  font: 600 14px/1 var(--crxpay-font-heading);
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 4px 14px rgba(31, 31, 71, 0.18);
+  white-space: nowrap;
+}
+.crxpay-button:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(31, 31, 71, 0.24);
+}
+.crxpay-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+.crxpay-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.crxpay-button[data-variant='ghost'] {
+  background: transparent;
+  color: var(--crxpay-text);
+  box-shadow: none;
+}
+.crxpay-button[data-variant='ghost']:hover:not(:disabled) {
+  background: var(--crxpay-surface-muted);
+  filter: none;
+  transform: none;
+}
+.crxpay-button[data-variant='outline'] {
+  background: var(--crxpay-surface);
+  color: var(--crxpay-text);
+  border: 1px solid var(--crxpay-border);
+  box-shadow: none;
+}
+.crxpay-button[data-size='sm'] {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+/* ─── Pricing card ─────────────────────────────────────────────────────── */
+
+.crxpay-card {
+  background: var(--crxpay-surface);
+  border: 1px solid var(--crxpay-border);
+  border-radius: var(--crxpay-radius);
+  padding: 18px;
+  box-shadow: 0 2px 12px rgba(31, 31, 71, 0.04);
+}
+
+.crxpay-plan-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--crxpay-surface);
+  border: 2px solid var(--crxpay-border);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+  font: inherit;
+  color: inherit;
+}
+.crxpay-plan-row:hover {
+  border-color: color-mix(in srgb, var(--crxpay-text) 15%, transparent);
+}
+.crxpay-plan-row[data-selected='true'] {
+  border-color: var(--crxpay-border-active);
+  background: linear-gradient(180deg, var(--crxpay-surface) 0%, var(--crxpay-surface-muted) 100%);
+}
+.crxpay-plan-row__radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--crxpay-text) 25%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 120ms ease;
+}
+.crxpay-plan-row[data-selected='true'] .crxpay-plan-row__radio {
+  border-color: var(--crxpay-border-active);
+}
+.crxpay-plan-row__radio::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--crxpay-border-active);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.crxpay-plan-row[data-selected='true'] .crxpay-plan-row__radio::after {
+  opacity: 1;
+}
+.crxpay-plan-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.crxpay-plan-row__title {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--crxpay-text);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.crxpay-plan-row__sub {
+  font-size: 11px;
+  color: var(--crxpay-text-faint);
+}
+.crxpay-plan-row__amount {
+  text-align: right;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--crxpay-text);
+  line-height: 1.1;
+}
+.crxpay-plan-row__amount-tail {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--crxpay-text-faint);
+  margin-top: 2px;
+}
+
+/* ─── Badges ──────────────────────────────────────────────────────────── */
+
+.crxpay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 700 9.5px/1.4 var(--crxpay-font-heading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.crxpay-badge[data-variant='accent'] {
+  background: var(--crxpay-accent);
+  color: var(--crxpay-accent-foreground);
+}
+.crxpay-badge[data-variant='success'] {
+  background: color-mix(in srgb, var(--crxpay-success) 14%, transparent);
+  color: var(--crxpay-success);
+}
+.crxpay-badge[data-variant='muted'] {
+  background: var(--crxpay-surface-muted);
+  color: var(--crxpay-text-muted);
+}
+
+/* ─── Modal ───────────────────────────────────────────────────────────── */
+
+.crxpay-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--crxpay-backdrop);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 99999;
+}
+.crxpay-modal {
+  background: var(--crxpay-surface);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+.crxpay-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 0;
+}
+.crxpay-modal__title {
+  font: 700 18px/1.2 var(--crxpay-font-heading);
+  color: var(--crxpay-text);
+  margin: 0;
+}
+.crxpay-modal__subtitle {
+  font-size: 12.5px;
+  color: var(--crxpay-text-muted);
+  margin: 4px 0 0;
+}
+.crxpay-modal__close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--crxpay-text-faint);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.crxpay-modal__close:hover {
+  background: var(--crxpay-surface-muted);
+  color: var(--crxpay-text);
+}
+.crxpay-modal__body {
+  padding: 20px;
+}
+
+/* ─── Trial badge ─────────────────────────────────────────────────────── */
+
+.crxpay-trial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font: 600 11px/1 var(--crxpay-font-heading);
+  background: color-mix(in srgb, var(--crxpay-success) 14%, transparent);
+  color: var(--crxpay-success);
+}
+.crxpay-trial-badge[data-warning='true'] {
+  background: color-mix(in srgb, var(--crxpay-danger) 14%, transparent);
+  color: var(--crxpay-danger);
+}
+
+/* ─── Pricing table grid ──────────────────────────────────────────────── */
+
+.crxpay-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.crxpay-pricing-card {
+  background: var(--crxpay-surface);
+  border: 1px solid var(--crxpay-border);
+  border-radius: var(--crxpay-radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+.crxpay-pricing-card[data-recommended='true'] {
+  border-color: var(--crxpay-border-active);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--crxpay-accent) 18%, transparent);
+}
+.crxpay-pricing-card__name {
+  font: 700 16px/1.2 var(--crxpay-font-heading);
+  color: var(--crxpay-text);
+  margin: 0;
+}
+.crxpay-pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.crxpay-pricing-card__amount {
+  font: 700 32px/1 var(--crxpay-font-heading);
+  color: var(--crxpay-text);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.crxpay-pricing-card__interval {
+  font-size: 13px;
+  color: var(--crxpay-text-muted);
+}
+
+/* ─── Loading + skeletons ─────────────────────────────────────────────── */
+
+.crxpay-skeleton {
+  background: linear-gradient(90deg,
+    var(--crxpay-surface-muted) 0%,
+    color-mix(in srgb, var(--crxpay-text) 6%, transparent) 50%,
+    var(--crxpay-surface-muted) 100%);
+  background-size: 200% 100%;
+  animation: crxpay-shimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes crxpay-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crxpay-skeleton { animation: none; }
+}
+
+/* ─── Paywall renderer + blocks ────────────────────────────────────────── */
+
+.crxpay-paywall {
+  width: 100%;
+  position: relative;
+  isolation: isolate; /* keep gradient bgs from leaking */
+  background: var(--crxpay-page-background, var(--crxpay-surface));
+  background-image: var(--crxpay-page-background-image, none);
+  background-size: cover;
+  background-position: center;
+  font-family: var(--crxpay-font-body);
+  color: var(--crxpay-text);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 28px 22px 24px;
+}
+.crxpay-paywall[data-surface='extension-popup'] {
+  max-width: 360px;
+  padding: 20px 18px 18px;
+  gap: 22px;
+}
+.crxpay-paywall[data-surface='extension-overlay'] {
+  max-width: 480px;
+  padding: 28px 24px 22px;
+  gap: 26px;
+}
+.crxpay-paywall[data-surface='web'] {
+  max-width: 760px;
+  padding: 36px 28px 28px;
+  margin-inline: auto;
+}
+
+/* Decorative effects (game themes) — strictly visual, behind content. */
+.crxpay-paywall[data-decoration='scanlines']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.06) 0,
+    rgba(0, 0, 0, 0.06) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: -1;
+  border-radius: inherit;
+}
+.crxpay-paywall[data-decoration='dot-grid']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  z-index: -1;
+}
+.crxpay-paywall[data-decoration='starfield']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(white 0.5px, transparent 0.5px),
+    radial-gradient(white 0.5px, transparent 0.5px);
+  background-size: 80px 80px, 120px 120px;
+  background-position: 0 0, 40px 60px;
+  opacity: 0.18;
+  z-index: -1;
+}
+.crxpay-paywall[data-decoration='grain']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 4px 4px;
+  opacity: 0.5;
+  z-index: -1;
+}
+
+/* Hero block ----------------------------------------------------------- */
+
+.crxpay-hero { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.crxpay-hero[data-align='left'] { text-align: left; align-items: flex-start; }
+.crxpay-hero__eyebrow {
+  font: 700 11px/1 var(--crxpay-font-heading);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--crxpay-accent);
+  margin: 0;
+}
+.crxpay-hero__headline {
+  font: 700 clamp(22px, 4vw, 32px)/1.15 var(--crxpay-font-heading);
+  letter-spacing: -0.015em;
+  color: var(--crxpay-text);
+  margin: 0;
+  max-width: 22ch;
+}
+.crxpay-hero__headline[data-display='true'] {
+  font-family: var(--crxpay-font-display, var(--crxpay-font-heading));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.crxpay-hero__subheadline {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--crxpay-text-muted);
+  margin: 0;
+  max-width: 38ch;
+}
+.crxpay-hero__image {
+  margin-bottom: 4px;
+  max-width: 96px;
+  height: auto;
+  image-rendering: pixelated; /* nicer for pixel-art assets */
+}
+.crxpay-hero__badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Features block ------------------------------------------------------- */
+
+.crxpay-features { display: flex; flex-direction: column; gap: 16px; }
+.crxpay-features__title {
+  font: 700 16px/1.2 var(--crxpay-font-heading);
+  color: var(--crxpay-text);
+  margin: 0;
+}
+.crxpay-features__grid {
+  display: grid;
+  gap: 14px;
+}
+.crxpay-features__grid[data-columns='1'] { grid-template-columns: 1fr; }
+.crxpay-features__grid[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.crxpay-features__grid[data-columns='3'] { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.crxpay-features__item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.crxpay-features__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--crxpay-accent) 14%, transparent);
+  color: var(--crxpay-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.crxpay-features__item-title {
+  font: 600 13px/1.25 var(--crxpay-font-heading);
+  color: var(--crxpay-text);
+  margin: 0 0 2px;
+}
+.crxpay-features__item-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--crxpay-text-muted);
+  margin: 0;
+}
+
+/* Testimonials block --------------------------------------------------- */
+
+.crxpay-testimonials { display: flex; flex-direction: column; gap: 14px; }
+.crxpay-testimonials__title { font: 700 16px/1.2 var(--crxpay-font-heading); color: var(--crxpay-text); margin: 0; }
+.crxpay-testimonials__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.crxpay-testimonial-card {
+  background: var(--crxpay-surface-muted);
+  border: 1px solid var(--crxpay-border);
+  border-radius: var(--crxpay-radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.crxpay-testimonial-card__quote { font-size: 13px; line-height: 1.55; color: var(--crxpay-text); margin: 0; }
+.crxpay-testimonial-card__author { display: flex; gap: 8px; align-items: center; }
+.crxpay-testimonial-card__avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.crxpay-testimonial-card__avatar-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--crxpay-accent);
+  color: var(--crxpay-accent-foreground);
+  font: 600 11px/28px var(--crxpay-font-heading);
+  text-align: center;
+}
+.crxpay-testimonial-card__meta { line-height: 1.2; }
+.crxpay-testimonial-card__name { font: 600 12px var(--crxpay-font-heading); color: var(--crxpay-text); }
+.crxpay-testimonial-card__role { font-size: 11px; color: var(--crxpay-text-faint); }
+
+/* FAQ block ------------------------------------------------------------ */
+
+.crxpay-faq { display: flex; flex-direction: column; gap: 12px; }
+.crxpay-faq__title { font: 700 16px/1.2 var(--crxpay-font-heading); color: var(--crxpay-text); margin: 0; }
+.crxpay-faq__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--crxpay-border); border-radius: var(--crxpay-radius); overflow: hidden; }
+.crxpay-faq__item { border-top: 1px solid var(--crxpay-border); }
+.crxpay-faq__item:first-child { border-top: 0; }
+.crxpay-faq__trigger {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 600 13px/1.4 var(--crxpay-font-heading);
+  color: var(--crxpay-text);
+  text-align: left;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.crxpay-faq__trigger:hover { background: var(--crxpay-surface-muted); }
+.crxpay-faq__plus {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--crxpay-surface-muted);
+  color: var(--crxpay-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.crxpay-faq__answer { padding: 0 14px 14px; font-size: 12.5px; line-height: 1.55; color: var(--crxpay-text-muted); }
+
+/* Comparison block ----------------------------------------------------- */
+
+.crxpay-comparison { display: flex; flex-direction: column; gap: 12px; }
+.crxpay-comparison__title { font: 700 16px/1.2 var(--crxpay-font-heading); color: var(--crxpay-text); margin: 0; }
+.crxpay-comparison__table {
+  border: 1px solid var(--crxpay-border);
+  border-radius: var(--crxpay-radius);
+  overflow: hidden;
+  background: var(--crxpay-surface);
+}
+.crxpay-comparison__row { display: grid; }
+.crxpay-comparison__row + .crxpay-comparison__row { border-top: 1px solid var(--crxpay-border); }
+.crxpay-comparison__row[data-header='true'] { background: var(--crxpay-surface-muted); }
+.crxpay-comparison__cell {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--crxpay-text);
+  text-align: center;
+}
+.crxpay-comparison__cell--feature { text-align: left; font-weight: 600; }
+.crxpay-comparison__cell--header { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--crxpay-text-muted); }
+.crxpay-comparison__check { color: var(--crxpay-success); font-weight: 700; }
+.crxpay-comparison__cross { color: var(--crxpay-text-faint); }
+
+/* Trust block ---------------------------------------------------------- */
+
+.crxpay-trust { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.crxpay-trust__title { font: 700 12px/1.2 var(--crxpay-font-heading); color: var(--crxpay-text-muted); margin: 0; text-align: center; text-transform: uppercase; letter-spacing: 0.08em; }
+.crxpay-trust__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.crxpay-trust__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--crxpay-surface-muted);
+  color: var(--crxpay-text-muted);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.crxpay-trust__badge svg { width: 12px; height: 12px; color: var(--crxpay-success); flex-shrink: 0; }
+
+/* CTA block ------------------------------------------------------------ */
+
+.crxpay-cta { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.crxpay-cta .crxpay-button { width: 100%; max-width: 360px; }
+
+/* Cosmetic grid (game theme) ------------------------------------------- */
+
+.crxpay-cosmetic { display: flex; flex-direction: column; gap: 12px; }
+.crxpay-cosmetic__title { font: 700 16px/1.2 var(--crxpay-font-heading); color: var(--crxpay-text); margin: 0; }
+.crxpay-cosmetic__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+}
+.crxpay-cosmetic__item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--crxpay-radius);
+  background: var(--crxpay-surface-muted);
+  border: 1px solid var(--crxpay-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.crxpay-cosmetic__item img { width: 60%; height: 60%; object-fit: contain; image-rendering: pixelated; opacity: 0.85; }
+.crxpay-cosmetic__item::after {
+  content: '🔒';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 24px;
+}
+.crxpay-cosmetic__name {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+  text-align: center;
+  z-index: 1;
+}
+.crxpay-cosmetic__rarity {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.9);
+  color: var(--crxpay-text);
+  z-index: 1;
+}
+.crxpay-cosmetic__item[data-rarity='rare'] .crxpay-cosmetic__rarity { background: #DBEAFE; color: #1E40AF; }
+.crxpay-cosmetic__item[data-rarity='epic'] .crxpay-cosmetic__rarity { background: #EDE9FE; color: #6D28D9; }
+.crxpay-cosmetic__item[data-rarity='legendary'] .crxpay-cosmetic__rarity { background: #FEF3C7; color: #92400E; }
+
+/* Policy footer (CWS compliance) --------------------------------------- */
+
+.crxpay-policy {
+  font-size: 10.5px;
+  color: var(--crxpay-text-faint);
+  line-height: 1.6;
+  text-align: center;
+  margin: 0;
+}
+.crxpay-policy a {
+  color: var(--crxpay-text-muted);
+  text-decoration: underline;
+}
+.crxpay-policy a:hover { color: var(--crxpay-text); }
+
+/* Plans block — tier-ladder layout ------------------------------------- */
+
+.crxpay-plans-ladder { display: flex; flex-direction: column; gap: 8px; }
+.crxpay-plans-ladder__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  border-radius: var(--crxpay-radius);
+  background: var(--crxpay-surface);
+  border: 1px solid var(--crxpay-border);
+  transition: transform 120ms ease;
+}
+.crxpay-plans-ladder__row:hover { transform: translateY(-1px); }
+.crxpay-plans-ladder__tier {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--crxpay-accent);
+  color: var(--crxpay-accent-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 16px/1 var(--crxpay-font-heading);
+  flex-shrink: 0;
+}
+.crxpay-plans-ladder__main { flex: 1; min-width: 0; }
+.crxpay-plans-ladder__name { font: 700 13.5px var(--crxpay-font-heading); color: var(--crxpay-text); margin: 0; }
+.crxpay-plans-ladder__price { font-size: 12px; color: var(--crxpay-text-muted); margin-top: 2px; }
+
+/* Plans block — compact-list layout ------------------------------------ */
+
+.crxpay-plans-compact { display: flex; flex-direction: column; gap: 6px; }
+.crxpay-plans-compact__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--crxpay-surface-muted);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+.crxpay-plans-compact__row:hover { border-color: var(--crxpay-border); }
+.crxpay-plans-compact__row[data-recommended='true'] { background: color-mix(in srgb, var(--crxpay-accent) 8%, var(--crxpay-surface)); border-color: var(--crxpay-border-active); }
+.crxpay-plans-compact__name { font: 600 13px var(--crxpay-font-heading); color: var(--crxpay-text); }
+.crxpay-plans-compact__amount { font: 700 13px var(--crxpay-font-heading); color: var(--crxpay-text); }

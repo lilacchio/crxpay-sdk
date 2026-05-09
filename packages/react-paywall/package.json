@@ -1,0 +1,82 @@
+{
+  "name": "@crxpay/react-paywall",
+  "version": "0.1.0",
+  "description": "Drop-in React paywall components for crxpay — themeable pricing tables, modals, entitlement gates.",
+  "license": "MIT",
+  "author": "crxpay",
+  "homepage": "https://crxpay.io/features/paywall-components",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lilacchio/crxpay-sdk.git",
+    "directory": "packages/react-paywall"
+  },
+  "bugs": {
+    "url": "https://github.com/lilacchio/crxpay-sdk/issues"
+  },
+  "keywords": [
+    "crxpay",
+    "chrome-extension",
+    "paywall",
+    "react",
+    "subscriptions",
+    "stripe",
+    "pricing-table"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build && tsc --emitDeclarationOnly",
+    "dev": "vite build --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@crxpay/sdk": "workspace:*",
+    "@crxpay/types": "workspace:*"
+  },
+  "peerDependencies": {
+    "framer-motion": ">=11.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.5.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "framer-motion": "^11.18.0",
+    "happy-dom": "^15.11.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vite-plugin-dts": "^4.0.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

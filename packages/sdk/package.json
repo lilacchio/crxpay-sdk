@@ -1,0 +1,101 @@
+{
+  "name": "@crxpay/sdk",
+  "version": "0.1.0",
+  "description": "Chrome Extension Subscriptions, Paywalls & A/B Testing SDK — Stripe Connect, MV3-native, signed offline cache.",
+  "license": "MIT",
+  "author": "crxpay",
+  "homepage": "https://crxpay.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lilacchio/crxpay-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/lilacchio/crxpay-sdk/issues"
+  },
+  "keywords": [
+    "chrome-extension",
+    "browser-extension",
+    "subscriptions",
+    "subscription-management",
+    "stripe",
+    "stripe-connect",
+    "manifest-v3",
+    "mv3",
+    "paywall",
+    "entitlements",
+    "license-keys",
+    "extpay-alternative",
+    "revenuecat"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./background": {
+      "types": "./dist/contexts/background.d.ts",
+      "import": "./dist/background.esm.js",
+      "require": "./dist/background.cjs.js"
+    },
+    "./content": {
+      "types": "./dist/contexts/content.d.ts",
+      "import": "./dist/content.esm.js",
+      "require": "./dist/content.cjs.js"
+    },
+    "./react": {
+      "types": "./dist/contexts/ui.d.ts",
+      "import": "./dist/react.esm.js",
+      "require": "./dist/react.cjs.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server.esm.js",
+      "require": "./dist/server.cjs.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc --emitDeclarationOnly",
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@crxpay/types": "workspace:*",
+    "xstate": "^5.18.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.280",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vite-plugin-dts": "^4.0.0",
+    "vitest": "^3.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
