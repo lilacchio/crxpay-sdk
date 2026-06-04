@@ -40,6 +40,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `_v2`-suffixed keys and deletes the legacy entry. No customer action
   required.
 
+## [0.1.2] - 2026-06-04
+
+### Fixed
+- Cold-start race in the background context: the install id is now pinned on the
+  API client before the first `getSubscription()` call. On a service-worker cold
+  start the first call could previously run before install registration finished
+  and miss the `X-CrxPay-Install-Id` header, so a freshly-paid user briefly read
+  "free" until the next refresh. (`fetchAndCache` now resolves the memoized
+  install id up front, mirroring the experiments path.)
+
+## [0.1.1]
+
+### Changed
+- Default hosted page URL → `https://payment.crxpay.io` and API base →
+  `https://api.crxpay.io` (was the retired Vercel host).
+- Content-script context passes the background `Result` through verbatim instead
+  of double-wrapping it.
+- Background seeds `currentStatus` from the signed cache once per worker so
+  `onPaid` no longer re-fires on every cold start.
+
 ## [0.1.0] - unreleased
 
 Initial preview release. Not yet published to npm — see
@@ -59,5 +79,5 @@ Initial preview release. Not yet published to npm — see
 - Optional server-side license-key verifier for developers who want to
   validate keys on their own backend.
 
-[Unreleased]: https://github.com/crxpay/sdk/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/crxpay/sdk/releases/tag/v0.1.0
+[Unreleased]: https://github.com/lilacchio/crxpay-sdk/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/lilacchio/crxpay-sdk/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 {
   "name": "@crxpay/sdk",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Chrome Extension Subscriptions, Paywalls & A/B Testing SDK — Stripe Connect, MV3-native, signed offline cache.",
   "license": "MIT",
   "author": "crxpay",

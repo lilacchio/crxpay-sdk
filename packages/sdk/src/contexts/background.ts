@@ -57,6 +57,15 @@ export class CrxPayBackground {
   private cache: SignedCache;
   private actor: ReturnType<typeof createSubscriptionActor>;
   private currentStatus: SubscriptionStatus = 'none';
+  // MV3 tears the service worker down when idle, so `currentStatus` resets to
+  // 'none' on every cold start. Without seeding it from the cache, the first
+  // fetch for an already-paid user computes a bogus none→active transition and
+  // re-fires onPaid (duplicate "Payment received!" notifications). We seed once,
+  // lazily, before the first transition is computed.
+  private statusSeeded = false;
+  // Guards pollForPayment so repeated openCheckout/changePlan calls don't stack
+  // independent 2-minute poll loops that hammer the API and race each other.
+  private pollActive = false;
   private paidListeners = new Set<PaidListener>();
   private extensionId: string | null = null;
 
@@ -535,6 +544,27 @@ export class CrxPayBackground {
 
   // ─── Payments ──────────────────────────────────────────────────────────────
 
+  /**
+   * Open a URL in a new tab, returning a Result instead of throwing.
+   * chrome.tabs.create can throw synchronously (missing `tabs` permission /
+   * unavailable API) or reject (malformed/blocked URL); public methods must
+   * never let that escape — the SDK contract is "never throws".
+   */
+  private async openTab(url: string): Promise<Result<void>> {
+    try {
+      await chrome.tabs.create({ url });
+      return { ok: true, data: undefined };
+    } catch (err) {
+      return {
+        ok: false,
+        error: {
+          code: 'EXTENSION_CONTEXT_INVALID',
+          message: err instanceof Error ? err.message : 'tabs.create failed',
+        },
+      };
+    }
+  }
+
   async openCheckout(priceId?: string, opts: { coupon?: string } = {}): Promise<Result<void>> {
     const priceErr = validatePriceId(priceId);
     if (priceErr) return { ok: false, error: { code: 'NETWORK_UNAVAILABLE', message: priceErr } };
@@ -542,7 +572,8 @@ export class CrxPayBackground {
     if (couponErr) return { ok: false, error: { code: 'NETWORK_UNAVAILABLE', message: couponErr } };
     const result = await this.client.createCheckout(priceId, { coupon: opts.coupon });
     if (!result.ok) return result;
-    chrome.tabs.create({ url: result.data.url });
+    const opened = await this.openTab(result.data.url);
+    if (!opened.ok) return opened;
 
     // Start polling for payment completion in the background.
     // After the user pays on Stripe, the webhook takes a few seconds to process.
@@ -604,13 +635,20 @@ export class CrxPayBackground {
 
   /** Poll syncSubscription until status changes to paid, or timeout. */
   private pollForPayment(): void {
+    // Single-flight: a second openCheckout/changePlan while a poll is already
+    // running must not spawn a parallel loop (thundering herd + racing writes).
+    if (this.pollActive) return;
+    this.pollActive = true;
+
     const startStatus = this.currentStatus;
     let attempts = 0;
     const maxAttempts = 40; // 40 * 3s = 2 minutes
     const intervalMs = 3000;
 
+    const stop = () => { this.pollActive = false; };
+
     const poll = () => {
-      if (attempts >= maxAttempts) return;
+      if (attempts >= maxAttempts) return stop();
       attempts++;
 
       this.fetchAndCache().then((result) => {
@@ -622,7 +660,7 @@ export class CrxPayBackground {
         const paidStates = ['active', 'trialing'];
         if (paidStates.includes(this.currentStatus) && !paidStates.includes(startStatus)) {
           this.log('Payment detected via polling');
-          return; // Done — onPaid already fired
+          return stop(); // Done — onPaid already fired
         }
         setTimeout(poll, intervalMs);
       }).catch(() => {
@@ -635,15 +673,21 @@ export class CrxPayBackground {
   }
 
   async openTrialPage(): Promise<Result<void>> {
-    const url = await this.getHostedPageUrl('trial');
-    chrome.tabs.create({ url });
-    return { ok: true, data: undefined };
+    try {
+      const url = await this.getHostedPageUrl('trial');
+      return this.openTab(url);
+    } catch (err) {
+      return { ok: false, error: { code: 'EXTENSION_CONTEXT_INVALID', message: err instanceof Error ? err.message : 'openTrialPage failed' } };
+    }
   }
 
   async openLoginPage(): Promise<Result<void>> {
-    const url = await this.getHostedPageUrl('login');
-    chrome.tabs.create({ url });
-    return { ok: true, data: undefined };
+    try {
+      const url = await this.getHostedPageUrl('login');
+      return this.openTab(url);
+    } catch (err) {
+      return { ok: false, error: { code: 'EXTENSION_CONTEXT_INVALID', message: err instanceof Error ? err.message : 'openLoginPage failed' } };
+    }
   }
 
   /** Fetch and cache the extensionId from the API (needed for hosted page URLs). */
@@ -660,7 +704,7 @@ export class CrxPayBackground {
   /** Build a hosted page URL with api_key + mode + install_id params. */
   private async getHostedPageUrl(page: 'trial' | 'login' | 'checkout'): Promise<string> {
     const extId = await this.resolveExtensionId();
-    const hostedBase = this.config.hostedPageUrl ?? 'https://crxpay-dashboard.vercel.app';
+    const hostedBase = this.config.hostedPageUrl ?? 'https://payment.crxpay.io';
     const mode = resolveMode(this.config.testMode);
     const pagePath = page === 'checkout' ? '' : `/${page}`;
     // install_id propagates so the hosted page can resolve the same sticky
@@ -688,8 +732,7 @@ export class CrxPayBackground {
   async openBillingPortal(): Promise<Result<void>> {
     const result = await this.client.createPortal();
     if (!result.ok) return result;
-    chrome.tabs.create({ url: result.data.url });
-    return { ok: true, data: undefined };
+    return this.openTab(result.data.url);
   }
 
   /**
@@ -705,7 +748,7 @@ export class CrxPayBackground {
     if (couponErr) return { ok: false, error: { code: 'NETWORK_UNAVAILABLE', message: couponErr } };
     try {
       const extId = await this.resolveExtensionId();
-      const hostedBase = this.config.hostedPageUrl ?? 'https://crxpay-dashboard.vercel.app';
+      const hostedBase = this.config.hostedPageUrl ?? 'https://payment.crxpay.io';
       const mode = resolveMode(this.config.testMode);
       const planParam = opts.plan ? `&plan=${encodeURIComponent(opts.plan)}` : '';
       const couponParam = opts.coupon ? `&coupon=${encodeURIComponent(opts.coupon)}` : '';
@@ -713,8 +756,7 @@ export class CrxPayBackground {
       // the SDK already bucketed (see getHostedPageUrl for context).
       const installId = await getInstallId();
       const url = `${hostedBase}/pay/${extId ?? 'unknown'}?api_key=${this.config.apiKey}&mode=${mode}&install_id=${encodeURIComponent(installId)}${planParam}${couponParam}`;
-      chrome.tabs.create({ url });
-      return { ok: true, data: undefined };
+      return await this.openTab(url);
     } catch {
       return this.openCheckout(opts.plan, { coupon: opts.coupon });
     }
@@ -762,7 +804,47 @@ export class CrxPayBackground {
     }
   }
 
+  /**
+   * Seed `currentStatus` from the signed cache exactly once per worker lifetime,
+   * before the first transition is computed. Prevents the cold-start none→paid
+   * false transition (duplicate onPaid). Best-effort and non-fatal.
+   */
+  private async ensureStatusSeeded(): Promise<void> {
+    if (this.statusSeeded) return;
+    this.statusSeeded = true;
+    try {
+      const cached = await this.cache.read();
+      // cache.read() returns { subscription, isStale } — the status lives on
+      // the nested subscription, not the top level. Reading cached.status here
+      // (undefined) would seed currentStatus to undefined and STILL re-fire
+      // onPaid on every cold start, defeating the whole purpose. Seed from a
+      // stale entry too — we only need the prior status, not freshness.
+      if (cached?.subscription && this.currentStatus === 'none') {
+        this.currentStatus = cached.subscription.status;
+      }
+    } catch {
+      // No cache / read failure — fall back to 'none'. Worst case is the legacy
+      // behaviour, never a crash.
+    }
+  }
+
   private async fetchAndCache(): Promise<Result<Subscription>> {
+    // Establish the real prior state before computing any transition.
+    await this.ensureStatusSeeded();
+
+    // Pin install_id on the client before the request. ensureInstallRegistered()
+    // runs in init() but is fire-and-forget, so on a cold service-worker start
+    // the first getSubscription() can race it and send no X-CrxPay-Install-Id
+    // header — the server then can't resolve a checkout-created customer and
+    // returns 401/empty, so a freshly-paid user momentarily reads "free".
+    // getInstallId() is memoized, so this is cheap. Mirrors loadExperiments().
+    try {
+      const installId = await getInstallId();
+      this.client.setInstallContext(installId, getExtensionVersion());
+    } catch {
+      // Best-effort; ensureInstallRegistered() also sets this.
+    }
+
     const apiResult = await this.client.getSubscription();
 
     if (!apiResult.ok) {
@@ -778,8 +860,11 @@ export class CrxPayBackground {
     const event = statusToEvent(previousStatus, newStatus);
     if (event) {
       this.actor.send(event);
-      this.currentStatus = newStatus;
     }
+    // Always advance currentStatus, even when no FSM event maps this specific
+    // pair. Otherwise the baseline goes stale and later fetches recompute
+    // transitions from the wrong prior state (missed unlocks + double onPaid).
+    this.currentStatus = newStatus;
 
     // Build the typed Subscription object
     const subscription = buildSubscription(apiData);

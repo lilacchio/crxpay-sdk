@@ -4,7 +4,7 @@ export interface CrxPayConfig {
   refreshInterval?: 'hourly' | 'daily' | number;
   debug?: boolean;
   baseUrl?: string;
-  /** URL of the hosted payment/trial/login pages. Default: https://crxpay-dashboard.vercel.app */
+  /** URL of the hosted payment/trial/login pages. Default: https://payment.crxpay.io */
   hostedPageUrl?: string;
   /**
    * Test vs live Stripe mode.

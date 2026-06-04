@@ -13,6 +13,12 @@ async function sendToBackground<T>(
 ): Promise<Result<T>> {
   try {
     const response = await chrome.runtime.sendMessage(message);
+    // The background's handleMessage already returns a Result<T>. Pass it
+    // through verbatim instead of re-wrapping it — double-wrapping hid backend
+    // errors and made `subscription.status` read as undefined in content scripts.
+    if (response && typeof response === 'object' && 'ok' in response) {
+      return response as Result<T>;
+    }
     return { ok: true, data: response as T };
   } catch (err) {
     return {
